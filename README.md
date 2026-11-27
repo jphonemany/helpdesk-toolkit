@@ -125,6 +125,19 @@ Reads the same registry keys as Settings > Apps (64-bit, 32-bit and per-user ins
 Windows updates and hidden system components and removes duplicates. It deliberately avoids
 `Win32_Product`, which is slow and can trigger a repair of every MSI-installed program.
 
+## KB-006: "My print job is stuck and nothing will print"
+
+```powershell
+Clear-HdPrintQueue -WhatIf    # shows how many jobs are waiting, changes nothing
+Clear-HdPrintQueue            # run from an admin PowerShell
+```
+
+One stuck job blocks every job behind it, and cancelling it from the printer window often does
+nothing. The command stops the Print Spooler service, deletes the waiting job files from
+`C:\Windows\System32\spool\PRINTERS`, and starts the spooler again. If it can't stop the spooler it
+deletes nothing, and it always restarts the spooler even if a file can't be deleted, so printing is
+never left broken. It clears every waiting job, so check with the user before running it.
+
 ## Audit log
 
 Every onboarding, offboarding and reset is appended to
