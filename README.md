@@ -11,7 +11,7 @@ and what to check if it goes wrong.
 - Works with **Windows PowerShell 5.1** (built into Windows 10/11), no extra installs needed
 - Every command that changes an account supports **`-WhatIf`** (preview without changing anything)
 - Every account change is written to an **audit log** (passwords are never logged)
-- **36 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
+- **41 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
   mock every Windows account command, so they never touch real accounts
 
 > **Scope:** version 0.1 manages **local** Windows accounts. Active Directory support is planned
