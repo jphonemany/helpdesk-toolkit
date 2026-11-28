@@ -11,7 +11,7 @@ and what to check if it goes wrong.
 - Works with **Windows PowerShell 5.1** (built into Windows 10/11), no extra installs needed
 - Every command that changes an account supports **`-WhatIf`** (preview without changing anything)
 - Every account change is written to an **audit log** (passwords are never logged)
-- **41 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
+- **45 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
   mock every Windows account command, so they never touch real accounts
 
 > **Scope:** version 0.1 manages **local** Windows accounts. Active Directory support is planned
@@ -137,6 +137,17 @@ nothing. The command stops the Print Spooler service, deletes the waiting job fi
 `C:\Windows\System32\spool\PRINTERS`, and starts the spooler again. If it can't stop the spooler it
 deletes nothing, and it always restarts the spooler even if a file can't be deleted, so printing is
 never left broken. It clears every waiting job, so check with the user before running it.
+
+## KB-007: "Is anyone signed in before I restart this PC?"
+
+```powershell
+Get-HdSignedInUser
+```
+
+Lists each user signed in to the PC, roughly when they signed in, and who is at the physical
+screen (`AtConsole`). Check it before restarting or taking over a session, so nobody loses unsaved
+work. It reads the owners of the Windows desktop process (`explorer.exe`), so it works on every
+edition of Windows, including Home, which does not include `quser`.
 
 ## Audit log
 

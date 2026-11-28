@@ -12,6 +12,7 @@
         'Get-HdHealthReport',
         'Get-HdSoftwareInventory',
         'Clear-HdPrintQueue',
+        'Get-HdSignedInUser',
         'ConvertTo-HdSoftwareItem'
     )
     CmdletsToExport   = @()
