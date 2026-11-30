@@ -14,6 +14,7 @@
         'Clear-HdPrintQueue',
         'Get-HdSignedInUser',
         'Clear-HdTempFile',
+        'Get-HdNetworkInfo',
         'ConvertTo-HdSoftwareItem'
     )
     CmdletsToExport   = @()

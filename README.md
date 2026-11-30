@@ -11,7 +11,7 @@ and what to check if it goes wrong.
 - Works with **Windows PowerShell 5.1** (built into Windows 10/11), no extra installs needed
 - Every command that changes an account supports **`-WhatIf`** (preview without changing anything)
 - Every account change is written to an **audit log** (passwords are never logged)
-- **49 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
+- **54 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
   mock every Windows account command, so they never touch real accounts
 
 > **Scope:** version 0.1 manages **local** Windows accounts. Active Directory support is planned
@@ -162,6 +162,25 @@ many files were deleted and how many MB were freed. Recent files are left alone,
 app may still be using them. A file that is locked or needs admin rights is skipped and counted
 in `FilesSkipped`, not treated as an error. If the disk is still nearly full afterward, run
 `Get-HdHealthReport` and look at Downloads, the Recycle Bin and large apps next.
+
+## KB-009: "My internet isn't working"
+
+```powershell
+Get-HdNetworkInfo | Format-List
+```
+
+Shows each connected adapter's IP address, gateway and DNS servers, then tests the path out one
+step at a time: the router (gateway), the internet by IP address, then a DNS name lookup. It stops
+at the first step that fails, and the `Diagnosis` column says where to look:
+
+| Diagnosis | What it usually means |
+|---|---|
+| No valid IP address | The PC got a `169.254.x.x` address because nothing answered its request: check the cable or Wi-Fi, then renew the IP |
+| Cannot reach the gateway | The problem is between the PC and the router: cable, Wi-Fi signal, or the router itself |
+| Local network works but the internet does not | The router, a firewall or the internet provider |
+| Internet works but name lookups fail | DNS: flush the DNS cache or try a different DNS server |
+
+A VPN adapter with no gateway is normal, so only worry about that line on the main connection.
 
 ## Audit log
 
