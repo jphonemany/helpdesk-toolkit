@@ -11,7 +11,7 @@ and what to check if it goes wrong.
 - Works with **Windows PowerShell 5.1** (built into Windows 10/11), no extra installs needed
 - Every command that changes an account supports **`-WhatIf`** (preview without changing anything)
 - Every account change is written to an **audit log** (passwords are never logged)
-- **45 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
+- **49 Pester tests** plus PSScriptAnalyzer linting run in GitHub Actions on every push. The tests
   mock every Windows account command, so they never touch real accounts
 
 > **Scope:** version 0.1 manages **local** Windows accounts. Active Directory support is planned
@@ -148,6 +148,20 @@ Lists each user signed in to the PC, roughly when they signed in, and who is at 
 screen (`AtConsole`). Check it before restarting or taking over a session, so nobody loses unsaved
 work. It reads the owners of the Windows desktop process (`explorer.exe`), so it works on every
 edition of Windows, including Home, which does not include `quser`.
+
+## KB-008: "My disk is full"
+
+```powershell
+Clear-HdTempFile -WhatIf                                   # how much would be freed
+Clear-HdTempFile                                           # the user's temp folder
+Clear-HdTempFile -Path $env:TEMP, 'C:\Windows\Temp' -OlderThanDays 14   # admin prompt
+```
+
+Deletes temp files that haven't changed in 7 days (change with `-OlderThanDays`) and reports how
+many files were deleted and how many MB were freed. Recent files are left alone, because an open
+app may still be using them. A file that is locked or needs admin rights is skipped and counted
+in `FilesSkipped`, not treated as an error. If the disk is still nearly full afterward, run
+`Get-HdHealthReport` and look at Downloads, the Recycle Bin and large apps next.
 
 ## Audit log
 
