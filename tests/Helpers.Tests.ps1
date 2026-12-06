@@ -97,3 +97,31 @@ Describe 'ConvertTo-HdSoftwareItem' {
         $items | ForEach-Object { $_.InstallDate | Should -BeNullOrEmpty }
     }
 }
+
+Describe 'ConvertTo-HdSafeCsvValue' {
+    It 'puts a quote in front of text Excel would run as a formula' {
+        InModuleScope HelpdeskToolkit {
+            foreach ($bad in '=HYPERLINK("http://evil.example","Click")', '+1+1', '-2+3', '@SUM(A1)', "`t=1", "`r=1") {
+                ConvertTo-HdSafeCsvValue -Value $bad | Should -Be ("'" + $bad)
+            }
+        }
+    }
+    It 'leaves normal text, empty text, dates and numbers alone' {
+        InModuleScope HelpdeskToolkit {
+            ConvertTo-HdSafeCsvValue -Value 'Jane Doe' | Should -Be 'Jane Doe'
+            ConvertTo-HdSafeCsvValue -Value '' | Should -Be ''
+            ConvertTo-HdSafeCsvValue -Value ([datetime]'2026-11-01') | Should -BeOfType [datetime]
+            ConvertTo-HdSafeCsvValue -Value ([int]-5) | Should -Be -5
+            ConvertTo-HdSafeCsvValue -Value $null | Should -BeNullOrEmpty
+        }
+    }
+    It 'makes every property of a row safe without changing the column order' {
+        $row = InModuleScope HelpdeskToolkit {
+            [pscustomobject]@{ Name = '=cmd'; Version = '1.0'; Publisher = '@evil' } | ConvertTo-HdSafeCsvRow
+        }
+        $row.PSObject.Properties.Name | Should -Be @('Name', 'Version', 'Publisher')
+        $row.Name | Should -Be "'=cmd"
+        $row.Version | Should -Be '1.0'
+        $row.Publisher | Should -Be "'@evil"
+    }
+}

@@ -192,6 +192,11 @@ Timestamp,Operator,Action,Target,Result,Detail
 2026-11-18T21:47:17,DESKTOP\tech,Onboard,mgarcia,Success,"Maria Garcia, Finance"
 ```
 
+Names in the log come from CSVs that other people fill in, so any value that starts with
+`=`, `+`, `-` or `@` gets a `'` in front. Otherwise Excel would run it as a formula
+(for example a "name" of `=HYPERLINK(...)`). The same applies to the software inventory CSV,
+because any installer can choose its own display name.
+
 ## Running the tests
 
 ```powershell

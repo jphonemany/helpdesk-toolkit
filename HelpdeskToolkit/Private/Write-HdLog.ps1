@@ -27,7 +27,8 @@ function Write-HdLog {
     $dir = Split-Path -Parent $path
     # -WhatIf:$false: a preview run still records what it skipped; the log itself is not a "change".
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force -WhatIf:$false | Out-Null }
-    $entry | Export-Csv -Path $path -Append -NoTypeInformation -Encoding UTF8 -WhatIf:$false
+    # Names come from CSVs other people fill in, so neutralize anything Excel would run as a formula.
+    $entry | ConvertTo-HdSafeCsvRow | Export-Csv -Path $path -Append -NoTypeInformation -Encoding UTF8 -WhatIf:$false
 }
 
 function Get-HdLogPath {
