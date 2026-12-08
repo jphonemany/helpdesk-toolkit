@@ -2,3 +2,8 @@ audit-log.csv
 *.html
 inventory.csv
 ROADMAP.md
+
+# Local secrets
+.env
+.env.*
+!.env.example
