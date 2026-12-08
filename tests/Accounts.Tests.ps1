@@ -64,6 +64,24 @@ Describe 'Import-HdNewHire' {
         }
     }
 
+    It 'never writes a spreadsheet formula into the audit log, even from a hostile new-hire CSV' {
+        $hostile = Join-Path $TestDrive 'hostile.csv'
+        @(
+            'FirstName,LastName,Department'
+            '=Evil+Formula,Smith,@SUM(1)'
+            '+Plus,-Minus,Sales'
+        ) | Set-Content -Path $hostile
+        $null = @(Import-HdNewHire -Path $hostile)
+        $log = @(Import-Csv $env:HD_LOG_PATH)
+        $log.Count | Should -Be 2
+        foreach ($line in $log) {
+            foreach ($value in $line.PSObject.Properties.Value) {
+                "$value" | Should -Not -Match '^[=+\-@\t\r]'
+            }
+        }
+        $log[0].Detail | Should -Be "'=Evil+Formula Smith, @SUM(1)"
+    }
+
     It 'rejects a CSV with missing columns' {
         $bad = Join-Path $TestDrive 'bad.csv'
         'First,Last' , 'a,b' | Set-Content $bad

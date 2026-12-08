@@ -31,7 +31,8 @@ function Get-HdSoftwareInventory {
     }
     $items = ConvertTo-HdSoftwareItem -Entry $entries | Where-Object { $_.Name -like $Name }
 
-    if ($CsvPath) { $items | Export-Csv -Path $CsvPath -NoTypeInformation -Encoding UTF8 }
+    # Any installer can set its own display name, so the CSV copy is made formula-safe for Excel.
+    if ($CsvPath) { $items | ConvertTo-HdSafeCsvRow | Export-Csv -Path $CsvPath -NoTypeInformation -Encoding UTF8 }
     $items
 }
 
